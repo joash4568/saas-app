@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>RepurposePro – Free AI Content Repurposer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    body{font-family:system-ui;margin:2rem auto;max-width:680px}
+    textarea{width:100%;height:220px}
+    button{padding:.7rem 1.4rem;font-size:1rem}
+    #out{display:none;white-space:pre-wrap;background:#f6f8fa;padding:1rem;margin-top:1rem}
+  </style>
+</head>
+<body>
+  <h1>Content Repurposer (Beta)</h1>
+  <p>Paste your long-form article or video transcript → get 10 social posts + newsletter + video script.</p>
+  <textarea id="in" placeholder="Paste here…"></textarea><br/>
+  <button id="go">Generate (free while in beta)</button>
+  <div id="out"></div>
+
+  <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" style="margin-top:1rem">
+    <input type="hidden" name="cmd" value="_xclick"/>
+    <input type="hidden" name="business" value="YOUR_PAYPAL_EMAIL"/>
+    <input type="hidden" name="item_name" value="RepurposePro Lifetime"/>
+    <input type="hidden" name="amount" value="15.00"/>
+    <input type="hidden" name="currency_code" value="USD"/>
+    <input type="submit" value="Skip the queue – Buy Lifetime $15" style="padding:.7rem 1.4rem;background:#ffc439;border:none;border-radius:4px;cursor:pointer"/>
+  </form>
+
+  <script>
+    const API_KEY = 'AIzaSyCLJ7lwD7bIZdL5DpFN41Nff7QK_m9mNCE';
+    const go   = document.getElementById('go');
+    const out  = document.getElementById('out');
+
+    go.onclick = async () => {
+      const content = document.getElementById('in').value.trim();
+      if(!content) return alert('Paste content first');
+      go.disabled = true; go.textContent = 'Working…';
+
+      const payload = {
+        contents:[{
+          parts:[{
+            text:`You are a senior content-marketing strategist.
+Transform the following long-form content into:
+- 10 punchy social posts (Twitter, LinkedIn, IG captions)
+- a 150-word newsletter summary
+- a 45-second TikTok/Reel script
+Tone: casual. Output in markdown with clear headings.
+
+Content:
+${content.slice(0,18000)}`
+          }]
+        }]
+      };
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${API_KEY}`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(payload)
+      }).then(r=>r.json());
+
+      const text = res.candidates[0].content.parts[0].text;
+      out.textContent = text;
+      out.style.display = 'block';
+      go.disabled = false; go.textContent = 'Generate';
+    };
+  </script>
+</body>
+</html>
